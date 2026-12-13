@@ -143,6 +143,50 @@
       justify-content: center;
     }
 
+    .features-count {
+      text-align: center;
+      color: var(--muted);
+      margin: -12px 0 20px;
+    }
+
+    .features {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .feature {
+      display: flex;
+      gap: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+    }
+
+    .feature-mark {
+      flex-shrink: 0;
+      width: 20px;
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--muted);
+    }
+
+    .feature.done .feature-mark {
+      color: var(--accent);
+    }
+
+    .feature-name {
+      font-weight: bold;
+    }
+
+    .feature-desc {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
     footer {
       text-align: center;
       color: var(--muted);
@@ -194,6 +238,12 @@
         <li class="step"><span class="step-num">3</span>Հյուրը ստանում է հաստատման հաղորդագրություն</li>
       </ol>
     </section>
+
+    <section>
+      <h2>Իմ նախագծի հնարավորությունները</h2>
+      <p class="features-count" id="featuresCount"></p>
+      <ul class="features" id="featuresList"></ul>
+    </section>
   </main>
 
   <footer>
@@ -208,6 +258,55 @@
     themeBtn.addEventListener("click", function () {
       document.body.classList.toggle("dark");
     });
+
+    // Նախագծի հնարավորությունների ցուցակը (օրինակային տվյալներ)
+    const features = [
+      { name: "Ամրագրման ձև", description: "Հյուրն ընտրում է օրը, ժամը և հյուրերի քանակը", done: true },
+      { name: "Մուգ և բաց թեմա", description: "Էջի տեսքը փոխվում է մեկ կոճակով", done: true },
+      { name: "Ամրագրումների ցուցակ", description: "Սրճարանը տեսնում է բոլոր նոր ամրագրումները", done: true },
+      { name: "Ամրագրման հաստատում", description: "Սրճարանը հաստատում կամ մերժում է ամրագրումը", done: false },
+      { name: "SMS ծանուցում", description: "Հյուրը ստանում է հաղորդագրություն հաստատումից հետո", done: false },
+      { name: "Սեղանների քարտեզ", description: "Սրահի սխեմա՝ ազատ և զբաղված սեղաններով", done: false }
+    ];
+
+    // Վերադարձնում է պատրաստ հնարավորությունների քանակը
+    function countDone(list) {
+      let count = 0;
+      for (const item of list) {
+        if (item.done) {
+          count++;
+        }
+      }
+      return count;
+    }
+
+    // Ցույց ենք տալիս «Պատրաստ է X հնարավորություն Y-ից»
+    document.getElementById("featuresCount").textContent =
+      "Պատրաստ է " + countDone(features) + " հնարավորություն " + features.length + "-ից";
+
+    // Կրկնությամբ ստեղծում ենք ցուցակի տարրերը
+    const featuresList = document.getElementById("featuresList");
+    for (const item of features) {
+      const li = document.createElement("li");
+      li.className = item.done ? "feature done" : "feature";
+
+      // Պատրաստի առջև ✓, մնացածի առջև ○
+      const mark = document.createElement("span");
+      mark.className = "feature-mark";
+      mark.textContent = item.done ? "✓" : "○";
+
+      const text = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "feature-name";
+      name.textContent = item.name;
+      const desc = document.createElement("div");
+      desc.className = "feature-desc";
+      desc.textContent = item.description;
+      text.append(name, desc);
+
+      li.append(mark, text);
+      featuresList.appendChild(li);
+    }
   </script>
 
 </body>

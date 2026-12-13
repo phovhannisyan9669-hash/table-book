@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TableBook — Սեղանի ամրագրում</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1f2328;
+      --muted: #5c6670;
+      --card: #f4f5f7;
+      --border: #e1e4e8;
+      --accent: #2f6fed;
+    }
+
+    body.dark {
+      --bg: #15181c;
+      --text: #e8eaed;
+      --muted: #9aa3ad;
+      --card: #1f2329;
+      --border: #2d333b;
+      --accent: #6b9bff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 20px;
+      padding-bottom: 20px;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: bold;
+      color: var(--accent);
+    }
+
+    .theme-btn {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .hero {
+      text-align: center;
+      padding: 56px 0 40px;
+    }
+
+    .hero h1 {
+      font-size: 36px;
+      line-height: 1.25;
+      margin: 0 0 16px;
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    section {
+      padding: 32px 0;
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 26px;
+      margin: 0 0 24px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 40px 0 32px;
+      border-top: 1px solid var(--border);
+      margin-top: 32px;
+    }
+
+    @media (max-width: 560px) {
+      .hero h1 {
+        font-size: 28px;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="dark">
+
+  <header>
+    <div class="container">
+      <div class="logo">TableBook</div>
+      <button class="theme-btn" id="themeBtn" type="button">Փոխել թեման</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero">
+      <h1>Սեղանի ամրագրում փոքր սրճարանների համար</h1>
+      <p>Պարզ և արագ ամրագրումներ՝ առանց հեռախոսազանգերի և թղթե տետրի։</p>
+    </div>
+
+    <section>
+      <h2>Ում համար է</h2>
+      <div class="cards">
+        <div class="card">Սրճարանների և փոքր ռեստորանների տերերի համար</div>
+        <div class="card">Հյուրերի համար, ովքեր ուզում են արագ ամրագրել սեղան</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Ինչպես է աշխատում</h2>
+      <ol class="steps">
+        <li class="step"><span class="step-num">1</span>Հյուրն ընտրում է օրը, ժամը և հյուրերի քանակը</li>
+        <li class="step"><span class="step-num">2</span>Սրճարանը տեսնում է նոր ամրագրումը և հաստատում է այն</li>
+        <li class="step"><span class="step-num">3</span>Հյուրը ստանում է հաստատման հաղորդագրություն</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">© 2026 TableBook</div>
+  </footer>
+
+  <script>
+    // Թեմայի փոխման կոճակը
+    const themeBtn = document.getElementById("themeBtn");
+
+    // Սեղմելիս փոխում ենք մուգ և բաց թեմաների միջև
+    themeBtn.addEventListener("click", function () {
+      document.body.classList.toggle("dark");
+    });
+  </script>
+
+</body>
+</html>

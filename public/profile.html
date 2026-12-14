@@ -37,6 +37,27 @@
         </dl>
       </div>
 
+      <section class="panel" aria-labelledby="editTitle">
+        <h2 id="editTitle">Խմբագրել պրոֆիլը</h2>
+        <form class="stack-form" id="profileForm" novalidate>
+          <label class="field">Անուն
+            <input type="text" name="first_name" autocomplete="given-name" maxlength="50">
+            <span class="field-error" data-error-for="first_name"></span>
+          </label>
+          <label class="field">Ազգանուն
+            <input type="text" name="last_name" autocomplete="family-name" maxlength="50">
+            <span class="field-error" data-error-for="last_name"></span>
+          </label>
+          <label class="field">Հեռախոս
+            <input type="tel" name="phone" autocomplete="tel" placeholder="+374 XX XXX XXX">
+            <span class="field-error" data-error-for="phone"></span>
+          </label>
+          <p class="form-error" data-error-for="form"></p>
+          <p class="form-success" id="profileSuccess" role="status"></p>
+          <button class="btn" type="submit">Պահպանել</button>
+        </form>
+      </section>
+
       <section class="panel" aria-labelledby="myBookingsTitle">
         <h2 id="myBookingsTitle">Իմ ամրագրումները</h2>
         <ul class="bookings" id="myBookings"></ul>

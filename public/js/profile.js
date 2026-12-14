@@ -21,6 +21,54 @@ function renderProfile(user) {
   document.getElementById("profileCreated").textContent = formatDay(user.created_at);
 }
 
+// ===== Պրոֆիլի խմբագրում =====
+
+const profileForm = document.getElementById("profileForm");
+const profileSuccess = document.getElementById("profileSuccess");
+
+// Ձևը լրացնում ենք ներկա արժեքներով
+function fillProfileForm(user) {
+  profileForm.elements.first_name.value = user.first_name;
+  profileForm.elements.last_name.value = user.last_name;
+  profileForm.elements.phone.value = formatPhone(user.phone);
+}
+
+profileForm.addEventListener("submit", async function (event) {
+  event.preventDefault();
+  profileSuccess.textContent = "";
+  const values = formValues(profileForm);
+
+  // Նույն ստուգումները, ինչ գրանցման ժամանակ (validation.js)
+  const check = Validation.validateProfile(values);
+  showErrors(profileForm, check.errors);
+  if (Validation.hasErrors(check.errors)) {
+    return;
+  }
+
+  const button = profileForm.querySelector("button[type=submit]");
+  button.disabled = true;
+  const res = await api("PUT", "/api/me", values);
+  button.disabled = false;
+
+  if (!res.ok) {
+    if (res.status === 401) {
+      window.location.href = "/login";
+      return;
+    }
+    showErrors(profileForm, res.data.errors || { form: res.data.error || "Չհաջողվեց պահպանել։" });
+    return;
+  }
+
+  // Թարմացնում ենք էջի տվյալները և վերևի սկզբնատառերը
+  renderProfile(res.data.user);
+  fillProfileForm(res.data.user);
+  const avatar = document.getElementById("avatar");
+  if (avatar) {
+    avatar.textContent = initials(res.data.user);
+  }
+  profileSuccess.textContent = "Տվյալները պահպանված են։";
+});
+
 // ===== Իմ ամրագրումները =====
 
 // Բեռնում և ցույց ենք տալիս միայն այս օգտատիրոջ ամրագրումները
@@ -77,5 +125,6 @@ userReady.then(function (user) {
     return;
   }
   renderProfile(user);
+  fillProfileForm(user);
   loadMyBookings();
 });

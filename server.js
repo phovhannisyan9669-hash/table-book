@@ -218,6 +218,23 @@ app.get("/api/me", requireAuth, function (req, res) {
   res.json({ user: req.user });
 });
 
+// ===== Պրոֆիլի խմբագրում =====
+
+const updateProfile = db.prepare(
+  "UPDATE users SET first_name = ?, last_name = ?, phone = ? WHERE id = ?"
+);
+
+// Փոխում ենք միայն անունը, ազգանունը և հեռախոսը (email-ը և գաղտնաբառը՝ ոչ)
+app.put("/api/me", requireAuth, function (req, res) {
+  // Նույն ստուգումները, ինչ գրանցման ժամանակ
+  const { values, errors } = Validation.validateProfile(req.body || {});
+  if (Validation.hasErrors(errors)) {
+    return res.status(400).json({ errors: errors });
+  }
+  updateProfile.run(values.first_name, values.last_name, values.phone, req.user.id);
+  res.json({ user: selectPublicUser.get(req.user.id) });
+});
+
 // ===== Իմ ամրագրումները =====
 
 const insertBooking = db.prepare(

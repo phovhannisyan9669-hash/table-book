@@ -58,6 +58,27 @@
         </form>
       </section>
 
+      <section class="panel" aria-labelledby="passwordTitle">
+        <h2 id="passwordTitle">Փոխել գաղտնաբառը</h2>
+        <form class="stack-form" id="passwordForm" novalidate>
+          <label class="field">Հին գաղտնաբառ
+            <input type="password" name="old_password" autocomplete="current-password">
+            <span class="field-error" data-error-for="old_password"></span>
+          </label>
+          <label class="field">Նոր գաղտնաբառ (առնվազն 8 նիշ)
+            <input type="password" name="new_password" autocomplete="new-password">
+            <span class="field-error" data-error-for="new_password"></span>
+          </label>
+          <label class="field">Կրկնեք նոր գաղտնաբառը
+            <input type="password" name="new_password_confirm" autocomplete="new-password">
+            <span class="field-error" data-error-for="new_password_confirm"></span>
+          </label>
+          <p class="form-error" data-error-for="form"></p>
+          <p class="form-success" id="passwordSuccess" role="status"></p>
+          <button class="btn" type="submit">Փոխել գաղտնաբառը</button>
+        </form>
+      </section>
+
       <section class="panel" aria-labelledby="myBookingsTitle">
         <h2 id="myBookingsTitle">Իմ ամրագրումները</h2>
         <ul class="bookings" id="myBookings"></ul>

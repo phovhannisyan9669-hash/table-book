@@ -121,6 +121,30 @@
     return { values: values, errors: errors };
   }
 
+  // Գաղտնաբառի փոփոխություն․ հին գաղտնաբառի ճշտությունը ստուգում է միայն սերվերը
+  function validatePasswordChange(input) {
+    const values = {
+      old_password: typeof input.old_password === "string" ? input.old_password : "",
+      new_password: typeof input.new_password === "string" ? input.new_password : "",
+      new_password_confirm: typeof input.new_password_confirm === "string" ? input.new_password_confirm : ""
+    };
+    const errors = {};
+
+    if (!values.old_password) {
+      errors.old_password = "Գրեք հին գաղտնաբառը։";
+    }
+    const newError = checkPassword(values.new_password, "Գրեք նոր գաղտնաբառը։");
+    if (newError) {
+      errors.new_password = newError;
+    } else if (values.new_password === values.old_password) {
+      errors.new_password = "Նոր գաղտնաբառը պետք է տարբերվի հինից։";
+    }
+    if (!errors.new_password && values.new_password_confirm !== values.new_password) {
+      errors.new_password_confirm = "Գաղտնաբառերը չեն համընկնում։";
+    }
+    return { values: values, errors: errors };
+  }
+
   // Ամրագրում․ today-ը «ՏՏՏՏ-ԱԱ-ՕՕ» տեսքով է, որ անցած օրերը մերժենք
   function validateBooking(input, today) {
     const values = {
@@ -160,6 +184,7 @@
     validateRegistration: validateRegistration,
     validateLogin: validateLogin,
     validateBooking: validateBooking,
+    validatePasswordChange: validatePasswordChange,
     hasErrors: hasErrors
   };
 });

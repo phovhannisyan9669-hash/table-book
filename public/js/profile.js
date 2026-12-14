@@ -69,6 +69,43 @@ profileForm.addEventListener("submit", async function (event) {
   profileSuccess.textContent = "Տվյալները պահպանված են։";
 });
 
+// ===== Գաղտնաբառի փոփոխություն =====
+
+const passwordForm = document.getElementById("passwordForm");
+const passwordSuccess = document.getElementById("passwordSuccess");
+
+passwordForm.addEventListener("submit", async function (event) {
+  event.preventDefault();
+  passwordSuccess.textContent = "";
+  const values = formValues(passwordForm);
+
+  const check = Validation.validatePasswordChange(values);
+  showErrors(passwordForm, check.errors);
+  if (Validation.hasErrors(check.errors)) {
+    return;
+  }
+
+  // Հին գաղտնաբառը ստուգում է սերվերը
+  const button = passwordForm.querySelector("button[type=submit]");
+  button.disabled = true;
+  const res = await api("PUT", "/api/me/password", values);
+  button.disabled = false;
+
+  if (!res.ok) {
+    if (res.status === 401) {
+      window.location.href = "/login";
+      return;
+    }
+    showErrors(passwordForm, res.data.errors || { form: res.data.error || "Չհաջողվեց փոխել գաղտնաբառը։" });
+    return;
+  }
+
+  // Մաքրում ենք դաշտերը, որ գաղտնաբառերը չմնան էջում
+  passwordForm.reset();
+  showErrors(passwordForm, {});
+  passwordSuccess.textContent = "Գաղտնաբառը փոխված է։";
+});
+
 // ===== Իմ ամրագրումները =====
 
 // Բեռնում և ցույց ենք տալիս միայն այս օգտատիրոջ ամրագրումները

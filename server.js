@@ -235,6 +235,47 @@ app.put("/api/me", requireAuth, function (req, res) {
   res.json({ user: selectPublicUser.get(req.user.id) });
 });
 
+// ===== Գաղտնաբառի փոփոխություն =====
+
+const selectPasswordHash = db.prepare("SELECT password_hash FROM users WHERE id = ?");
+const updatePasswordHash = db.prepare("UPDATE users SET password_hash = ? WHERE id = ?");
+
+app.put("/api/me/password", requireAuth, async function (req, res, next) {
+  try {
+    const { values, errors } = Validation.validatePasswordChange(req.body || {});
+    if (Validation.hasErrors(errors)) {
+      return res.status(400).json({ errors: errors });
+    }
+
+    // Հին գաղտնաբառի գուշակումը սահմանափակում ենք նույն կերպ, ինչ մուտքը
+    const limitKey = "password|" + req.user.id;
+    if (tooManyAttempts(limitKey)) {
+      return res.status(429).json({
+        errors: { old_password: "Շատ սխալ փորձեր։ Փորձեք 15 րոպե հետո։" }
+      });
+    }
+
+    // Հին գաղտնաբառը ստուգում ենք սերվերում՝ պահված հեշի հետ
+    const row = selectPasswordHash.get(req.user.id);
+    const ok = await bcrypt.compare(values.old_password, row.password_hash);
+    if (!ok) {
+      recordFailedAttempt(limitKey);
+      return res.status(400).json({ errors: { old_password: "Հին գաղտնաբառը սխալ է։" } });
+    }
+
+    // Նորը պահում ենք միայն հեշով
+    loginAttempts.delete(limitKey);
+    const hash = await bcrypt.hash(values.new_password, BCRYPT_ROUNDS);
+    updatePasswordHash.run(hash, req.user.id);
+
+    // Նոր սեսիա, որ հին սեսիայի նույնացուցիչն այլևս չաշխատի
+    await startSession(req, req.user.id);
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // ===== Իմ ամրագրումները =====
 
 const insertBooking = db.prepare(

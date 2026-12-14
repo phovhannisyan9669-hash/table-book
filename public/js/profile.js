@@ -21,6 +21,49 @@ function renderProfile(user) {
   document.getElementById("profileCreated").textContent = formatDay(user.created_at);
 }
 
+// ===== Իմ ամրագրումները =====
+
+// Բեռնում և ցույց ենք տալիս միայն այս օգտատիրոջ ամրագրումները
+async function loadMyBookings() {
+  const list = document.getElementById("myBookings");
+  const res = await api("GET", "/api/bookings/mine");
+  list.innerHTML = "";
+
+  if (!res.ok) {
+    const error = document.createElement("li");
+    error.className = "bookings-empty";
+    error.textContent = res.data.error || "Չհաջողվեց բեռնել ամրագրումները։";
+    list.appendChild(error);
+    return;
+  }
+
+  if (res.data.bookings.length === 0) {
+    const empty = document.createElement("li");
+    empty.className = "bookings-empty";
+    empty.append("Դեռ ամրագրումներ չկան։ ");
+    const link = document.createElement("a");
+    link.href = "/";
+    link.className = "text-link";
+    link.textContent = "Ամրագրել սեղան";
+    empty.appendChild(link);
+    list.appendChild(empty);
+    return;
+  }
+
+  for (const booking of res.data.bookings) {
+    const li = document.createElement("li");
+    li.className = "booking";
+    const when = document.createElement("strong");
+    when.textContent = formatDay(booking.date) + ", " + booking.time;
+    const info = document.createElement("div");
+    info.className = "booking-info";
+    info.textContent = booking.guests + " հյուր" +
+      (booking.table_id ? " · Սեղան " + booking.table_id : "");
+    li.append(when, info);
+    list.appendChild(li);
+  }
+}
+
 // Դուրս գալ․ ջնջում ենք սեսիան սերվերում և անցնում գլխավոր էջ
 document.getElementById("logoutBtn").addEventListener("click", async function () {
   await api("POST", "/api/logout");
@@ -34,4 +77,5 @@ userReady.then(function (user) {
     return;
   }
   renderProfile(user);
+  loadMyBookings();
 });

@@ -9,7 +9,7 @@ const features = [
   { name: "SMS ծանուցում", description: "Հյուրը ստանում է հաղորդագրություն հաստատումից հետո", done: true },
   { name: "Սեղանների քարտեզ", description: "Սրահի սխեմա՝ ազատ և զբաղված սեղաններով", done: true },
   { name: "Գրանցում և մուտք", description: "Հաշիվ՝ հեշավորված գաղտնաբառով և սեսիայով", done: true },
-  { name: "Իմ ամրագրումները", description: "Օգտատիրոջ ամրագրումները պահվում են բազայում", done: false },
+  { name: "Իմ ամրագրումները", description: "Օգտատիրոջ ամրագրումները պահվում են բազայում", done: true },
   { name: "Պրոֆիլի խմբագրում", description: "Անվան, ազգանվան և հեռախոսի փոփոխություն", done: false },
   { name: "Գաղտնաբառի փոփոխություն", description: "Հին գաղտնաբառի ստուգում և նորի պահում հեշով", done: false }
 ];
@@ -147,7 +147,7 @@ function validateBooking(data) {
 }
 
 // Ձևն ուղարկելիս ստեղծում ենք նոր ամրագրում
-bookingForm.addEventListener("submit", function (event) {
+bookingForm.addEventListener("submit", async function (event) {
   event.preventDefault(); // Թույլ չենք տալիս էջին թարմանալ
 
   const data = {
@@ -165,6 +165,26 @@ bookingForm.addEventListener("submit", function (event) {
     return;
   }
 
+  // Մուտք գործած օգտատիրոջ ամրագրումը պահում ենք նաև բազայում
+  const user = await userReady;
+  if (user) {
+    const submitBtn = bookingForm.querySelector("button[type=submit]");
+    submitBtn.disabled = true;
+    const res = await api("POST", "/api/bookings", {
+      date: data.date,
+      time: data.time,
+      guests: data.guests,
+      table_id: data.tableId
+    });
+    submitBtn.disabled = false;
+    if (!res.ok) {
+      const errors = res.data.errors ? Object.values(res.data.errors) : [res.data.error];
+      formError.textContent = errors.join(" ") || "Չհաջողվեց պահել ամրագրումը։";
+      return;
+    }
+    data.serverId = res.data.booking.id;
+  }
+
   // Նոր ամրագրումը սկսում է «Սպասում է» կարգավիճակով
   // Եզակի համար․ եթե այդպիսին արդեն կա, մեծացնում ենք 1-ով
   data.id = Date.now();
@@ -180,6 +200,37 @@ bookingForm.addEventListener("submit", function (event) {
   dateInput.value = todayString();
   selectedTableId = null;
   renderTableMap();
+  fillFromUser(user);
+  if (user) {
+    showToast("Ամրագրումը պահվեց ձեր պրոֆիլում։");
+  }
+});
+
+// Մուտք գործածի անունը և հեռախոսը լրացնում ենք ինքնաբերաբար
+function fillFromUser(user) {
+  if (!user) {
+    return;
+  }
+  document.getElementById("guestName").value = user.first_name + " " + user.last_name;
+  document.getElementById("guestPhone").value = user.phone;
+}
+
+// Ձևի տակ հուշում ենք՝ մուտք գործել կամ նայել պրոֆիլը
+userReady.then(function (user) {
+  const hint = document.getElementById("loginHint");
+  hint.innerHTML = "";
+  const link = document.createElement("a");
+  link.className = "text-link";
+  if (user) {
+    link.href = "/profile";
+    link.textContent = "Իմ պրոֆիլը";
+    hint.append("Ձեր ամրագրումները պահվում են պրոֆիլում՝ ", link, "։");
+  } else {
+    link.href = "/login";
+    link.textContent = "Մուտք գործեք";
+    hint.append(link, ", որ ամրագրումները պահվեն ձեր պրոֆիլում։");
+  }
+  fillFromUser(user);
 });
 
 // Փոխում ենք ամրագրման կարգավիճակը (հաստատել կամ մերժել)

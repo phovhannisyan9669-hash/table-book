@@ -218,6 +218,41 @@ app.get("/api/me", requireAuth, function (req, res) {
   res.json({ user: req.user });
 });
 
+// ===== Իմ ամրագրումները =====
+
+const insertBooking = db.prepare(
+  "INSERT INTO bookings (user_id, date, time, guests, table_id) VALUES (?, ?, ?, ?, ?)"
+);
+const selectBooking = db.prepare(
+  "SELECT id, date, time, guests, table_id, created_at FROM bookings WHERE id = ? AND user_id = ?"
+);
+// Միայն տվյալ օգտատիրոջ ամրագրումները
+const selectMyBookings = db.prepare(
+  "SELECT id, date, time, guests, table_id, created_at FROM bookings " +
+  "WHERE user_id = ? ORDER BY date, CAST(substr(time, 1, instr(time, ':') - 1) AS INTEGER), id"
+);
+
+// Այսօրվա ամսաթիվը սերվերի տեղական ժամով
+function todayString() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getDate()).padStart(2, "0");
+}
+
+// Նոր ամրագրում․ user_id-ն վերցնում ենք միայն սեսիայից, երբեք հարցումից
+app.post("/api/bookings", requireAuth, function (req, res) {
+  const { values, errors } = Validation.validateBooking(req.body || {}, todayString());
+  if (Validation.hasErrors(errors)) {
+    return res.status(400).json({ errors: errors });
+  }
+  const result = insertBooking.run(req.user.id, values.date, values.time, values.guests, values.table_id);
+  res.status(201).json({ booking: selectBooking.get(Number(result.lastInsertRowid), req.user.id) });
+});
+
+app.get("/api/bookings/mine", requireAuth, function (req, res) {
+  res.json({ bookings: selectMyBookings.all(req.user.id) });
+});
+
 // Անհայտ API հասցե
 app.use("/api", function (req, res) {
   res.status(404).json({ error: "Չգտնվեց։" });

@@ -121,6 +121,34 @@
     return { values: values, errors: errors };
   }
 
+  // Ամրագրում․ today-ը «ՏՏՏՏ-ԱԱ-ՕՕ» տեսքով է, որ անցած օրերը մերժենք
+  function validateBooking(input, today) {
+    const values = {
+      date: str(input.date),
+      time: str(input.time),
+      guests: Number(input.guests),
+      table_id: input.table_id === undefined || input.table_id === null || input.table_id === ""
+        ? null : Number(input.table_id)
+    };
+    const errors = {};
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(values.date) || isNaN(Date.parse(values.date)) || values.date < today) {
+      errors.date = "Ընտրեք այսօրվա կամ ապագա օր։";
+    }
+    // Ժամերը 10:00-ից 22:00, ամբողջ ժամերով
+    const hour = /^(\d{1,2}):00$/.exec(values.time);
+    if (!hour || Number(hour[1]) < 10 || Number(hour[1]) > 22) {
+      errors.time = "Ընտրեք ժամը 10:00-ից 22:00։";
+    }
+    if (!Number.isInteger(values.guests) || values.guests < 1 || values.guests > 10) {
+      errors.guests = "Հյուրերի քանակը պետք է լինի 1-ից 10։";
+    }
+    if (values.table_id !== null && (!Number.isInteger(values.table_id) || values.table_id < 1 || values.table_id > 8)) {
+      errors.table_id = "Սեղանը սխալ է։";
+    }
+    return { values: values, errors: errors };
+  }
+
   function hasErrors(errors) {
     return Object.keys(errors).length > 0;
   }
@@ -131,6 +159,7 @@
     validateProfile: validateProfile,
     validateRegistration: validateRegistration,
     validateLogin: validateLogin,
+    validateBooking: validateBooking,
     hasErrors: hasErrors
   };
 });

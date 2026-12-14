@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Գրանցում — TableBook</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="dark">
+
+  <header>
+    <div class="container">
+      <a class="logo" href="/">TableBook</a>
+      <div class="header-actions">
+        <button class="theme-btn" id="themeBtn" type="button">Փոխել թեման</button>
+        <div id="userMenu"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="auth-page">
+      <h1>Գրանցում</h1>
+      <form class="panel stack-form" id="registerForm" novalidate>
+        <label class="field">Անուն
+          <input type="text" name="first_name" autocomplete="given-name" maxlength="50">
+          <span class="field-error" data-error-for="first_name"></span>
+        </label>
+        <label class="field">Ազգանուն
+          <input type="text" name="last_name" autocomplete="family-name" maxlength="50">
+          <span class="field-error" data-error-for="last_name"></span>
+        </label>
+        <label class="field">Հեռախոս
+          <input type="tel" name="phone" autocomplete="tel" placeholder="+374 XX XXX XXX">
+          <span class="field-error" data-error-for="phone"></span>
+        </label>
+        <label class="field">Email
+          <input type="email" name="email" autocomplete="email" placeholder="name@example.com">
+          <span class="field-error" data-error-for="email"></span>
+        </label>
+        <label class="field">Գաղտնաբառ
+          <input type="password" name="password" autocomplete="new-password">
+          <span class="field-error" data-error-for="password"></span>
+        </label>
+        <label class="field">Կրկնեք գաղտնաբառը
+          <input type="password" name="password_confirm" autocomplete="new-password">
+          <span class="field-error" data-error-for="password_confirm"></span>
+        </label>
+        <p class="form-error" data-error-for="form"></p>
+        <button class="btn" type="submit">Գրանցվել</button>
+      </form>
+      <p class="auth-switch">Արդեն ունե՞ք հաշիվ։ <a href="/login">Մուտք գործեք</a></p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">© 2026 TableBook</div>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/validation.js"></script>
+  <script>
+    // Գրանցման ձևը
+    const registerForm = document.getElementById("registerForm");
+
+    registerForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const values = formValues(registerForm);
+
+      // Նախ ստուգում ենք զննարկչում, որ անմիջապես ցույց տանք սխալները
+      const check = Validation.validateRegistration(values);
+      showErrors(registerForm, check.errors);
+      if (Validation.hasErrors(check.errors)) {
+        return;
+      }
+
+      // Սերվերը նորից ստուգում է ամեն ինչ
+      const button = registerForm.querySelector("button[type=submit]");
+      button.disabled = true;
+      const res = await api("POST", "/api/register", values);
+      button.disabled = false;
+
+      if (res.ok) {
+        window.location.href = "/profile";
+        return;
+      }
+      showErrors(registerForm, res.data.errors || { form: res.data.error || "Չհաջողվեց գրանցվել։" });
+    });
+  </script>
+</body>
+</html>

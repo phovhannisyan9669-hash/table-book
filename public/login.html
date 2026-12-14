@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Մուտք — TableBook</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="dark">
+
+  <header>
+    <div class="container">
+      <a class="logo" href="/">TableBook</a>
+      <div class="header-actions">
+        <button class="theme-btn" id="themeBtn" type="button">Փոխել թեման</button>
+        <div id="userMenu"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="auth-page">
+      <h1>Մուտք</h1>
+      <form class="panel stack-form" id="loginForm" novalidate>
+        <label class="field">Email
+          <input type="email" name="email" autocomplete="email" placeholder="name@example.com">
+          <span class="field-error" data-error-for="email"></span>
+        </label>
+        <label class="field">Գաղտնաբառ
+          <input type="password" name="password" autocomplete="current-password">
+          <span class="field-error" data-error-for="password"></span>
+        </label>
+        <p class="form-error" data-error-for="form"></p>
+        <button class="btn" type="submit">Մուտք գործել</button>
+      </form>
+      <p class="auth-switch">Հաշիվ չունե՞ք։ <a href="/register">Գրանցվեք</a></p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">© 2026 TableBook</div>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/validation.js"></script>
+  <script>
+    // Մուտքի ձևը
+    const loginForm = document.getElementById("loginForm");
+
+    loginForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const values = formValues(loginForm);
+
+      const check = Validation.validateLogin(values);
+      showErrors(loginForm, check.errors);
+      if (Validation.hasErrors(check.errors)) {
+        return;
+      }
+
+      // Գաղտնաբառը ստուգում է միայն սերվերը
+      const button = loginForm.querySelector("button[type=submit]");
+      button.disabled = true;
+      const res = await api("POST", "/api/login", values);
+      button.disabled = false;
+
+      if (res.ok) {
+        window.location.href = "/profile";
+        return;
+      }
+      showErrors(loginForm, res.data.errors || { form: res.data.error || "Չհաջողվեց մուտք գործել։" });
+    });
+  </script>
+</body>
+</html>

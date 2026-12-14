@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TableBook — Սեղանի ամրագրում</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="dark">
+
+  <header>
+    <div class="container">
+      <a class="logo" href="/">TableBook</a>
+      <div class="header-actions">
+        <button class="theme-btn" id="themeBtn" type="button">Փոխել թեման</button>
+        <div id="userMenu"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero">
+      <h1>Սեղանի ամրագրում փոքր սրճարանների համար</h1>
+      <p>Պարզ և արագ ամրագրումներ՝ առանց հեռախոսազանգերի և թղթե տետրի։</p>
+    </div>
+
+    <section>
+      <h2>Ում համար է</h2>
+      <div class="cards">
+        <div class="card">Սրճարանների և փոքր ռեստորանների տերերի համար</div>
+        <div class="card">Հյուրերի համար, ովքեր ուզում են արագ ամրագրել սեղան</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Ինչպես է աշխատում</h2>
+      <ol class="steps">
+        <li class="step"><span class="step-num">1</span>Հյուրն ընտրում է օրը, ժամը և հյուրերի քանակը</li>
+        <li class="step"><span class="step-num">2</span>Սրճարանը տեսնում է նոր ամրագրումը և հաստատում է այն</li>
+        <li class="step"><span class="step-num">3</span>Հյուրը ստանում է հաստատման հաղորդագրություն</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Ամրագրել սեղան</h2>
+      <form class="booking-form" id="bookingForm" novalidate>
+        <label class="field">Անուն
+          <input type="text" id="guestName" placeholder="Օր.՝ Անի">
+        </label>
+        <label class="field">Հեռախոս
+          <input type="tel" id="guestPhone" placeholder="+374 XX XXX XXX">
+        </label>
+        <label class="field">Օր
+          <input type="date" id="bookingDate">
+        </label>
+        <label class="field">Ժամ
+          <select id="bookingTime"></select>
+        </label>
+        <label class="field form-full">Հյուրերի քանակ
+          <input type="number" id="guestCount" min="1" max="10" value="2">
+        </label>
+        <div class="field form-full">Ընտրեք սեղանը
+          <div class="table-map" id="tableMap"></div>
+          <div class="map-legend">
+            <span><span class="legend-dot" style="background:#3fb950"></span>Ազատ</span>
+            <span><span class="legend-dot" style="background:#e5534b"></span>Զբաղված</span>
+            <span><span class="legend-dot" style="background:var(--accent)"></span>Ընտրված</span>
+            <span><span class="legend-dot" style="background:var(--muted)"></span>Փոքր է հյուրերի համար</span>
+          </div>
+        </div>
+        <p class="form-error form-full" id="formError"></p>
+        <button class="btn form-full" type="submit">Ամրագրել</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Ամրագրումներ</h2>
+      <ul class="bookings" id="bookingsList"></ul>
+    </section>
+
+    <section>
+      <h2>Իմ նախագծի հնարավորությունները</h2>
+      <p class="features-count" id="featuresCount"></p>
+      <ul class="features" id="featuresList"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">© 2026 TableBook</div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/validation.js"></script>
+  <script src="/js/home.js"></script>
+
+</body>
+</html>

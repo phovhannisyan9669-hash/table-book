@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Իմ պրոֆիլը — TableBook</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="dark">
+
+  <header>
+    <div class="container">
+      <a class="logo" href="/">TableBook</a>
+      <div class="header-actions">
+        <button class="theme-btn" id="themeBtn" type="button">Փոխել թեման</button>
+        <div id="userMenu"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="auth-page">
+      <h1>Իմ պրոֆիլը</h1>
+
+      <div class="panel">
+        <div class="profile-head">
+          <div class="avatar" id="profileAvatar" aria-hidden="true"></div>
+          <p class="profile-name" id="profileName"></p>
+        </div>
+        <dl class="profile-details">
+          <dt>Email</dt>
+          <dd id="profileEmail"></dd>
+          <dt>Հեռախոս</dt>
+          <dd id="profilePhone"></dd>
+          <dt>Գրանցված է</dt>
+          <dd id="profileCreated"></dd>
+        </dl>
+      </div>
+
+      <button class="btn btn-outline" id="logoutBtn" type="button">Դուրս գալ</button>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">© 2026 TableBook</div>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/validation.js"></script>
+  <script src="/js/profile.js"></script>
+</body>
+</html>

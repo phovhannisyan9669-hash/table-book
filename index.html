@@ -21,6 +21,7 @@
       --card: #1f2329;
       --border: #2d333b;
       --accent: #6b9bff;
+      color-scheme: dark;
     }
 
     * {
@@ -187,6 +188,130 @@
       font-size: 15px;
     }
 
+    .booking-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select {
+      font-family: inherit;
+      font-size: 15px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .form-full {
+      grid-column: 1 / -1;
+    }
+
+    .form-error {
+      color: #e5534b;
+      font-size: 14px;
+      min-height: 20px;
+      margin: 0;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 15px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+    }
+
+    .btn-small {
+      font-size: 14px;
+      padding: 7px 12px;
+    }
+
+    .btn-reject {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .bookings {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .bookings-empty {
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .booking {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+    }
+
+    .booking-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .booking-info {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .status {
+      flex-shrink: 0;
+      font-size: 13px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      border: 1px solid currentColor;
+    }
+
+    .status-pending {
+      color: #d4a72c;
+    }
+
+    .status-confirmed {
+      color: #3fb950;
+    }
+
+    .status-rejected {
+      color: #e5534b;
+    }
+
+    .booking-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
     footer {
       text-align: center;
       color: var(--muted);
@@ -202,6 +327,10 @@
       }
 
       .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .booking-form {
         grid-template-columns: 1fr;
       }
     }
@@ -240,6 +369,34 @@
     </section>
 
     <section>
+      <h2>Ամրագրել սեղան</h2>
+      <form class="booking-form" id="bookingForm" novalidate>
+        <label class="field">Անուն
+          <input type="text" id="guestName" placeholder="Օր.՝ Անի">
+        </label>
+        <label class="field">Հեռախոս
+          <input type="tel" id="guestPhone" placeholder="+374 XX XXX XXX">
+        </label>
+        <label class="field">Օր
+          <input type="date" id="bookingDate">
+        </label>
+        <label class="field">Ժամ
+          <select id="bookingTime"></select>
+        </label>
+        <label class="field form-full">Հյուրերի քանակ
+          <input type="number" id="guestCount" min="1" max="10" value="2">
+        </label>
+        <p class="form-error form-full" id="formError"></p>
+        <button class="btn form-full" type="submit">Ամրագրել</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Ամրագրումներ</h2>
+      <ul class="bookings" id="bookingsList"></ul>
+    </section>
+
+    <section>
       <h2>Իմ նախագծի հնարավորությունները</h2>
       <p class="features-count" id="featuresCount"></p>
       <ul class="features" id="featuresList"></ul>
@@ -264,7 +421,7 @@
       { name: "Ամրագրման ձև", description: "Հյուրն ընտրում է օրը, ժամը և հյուրերի քանակը", done: true },
       { name: "Մուգ և բաց թեմա", description: "Էջի տեսքը փոխվում է մեկ կոճակով", done: true },
       { name: "Ամրագրումների ցուցակ", description: "Սրճարանը տեսնում է բոլոր նոր ամրագրումները", done: true },
-      { name: "Ամրագրման հաստատում", description: "Սրճարանը հաստատում կամ մերժում է ամրագրումը", done: false },
+      { name: "Ամրագրման հաստատում", description: "Սրճարանը հաստատում կամ մերժում է ամրագրումը", done: true },
       { name: "SMS ծանուցում", description: "Հյուրը ստանում է հաղորդագրություն հաստատումից հետո", done: false },
       { name: "Սեղանների քարտեզ", description: "Սրահի սխեմա՝ ազատ և զբաղված սեղաններով", done: false }
     ];
@@ -307,6 +464,198 @@
       li.append(mark, text);
       featuresList.appendChild(li);
     }
+
+    // ===== Ամրագրումներ =====
+
+    // Բանալին, որով ամրագրումները պահվում են զննարկչում
+    const STORAGE_KEY = "tablebook-bookings";
+
+    // Կարգավիճակների հայերեն անունները
+    const STATUS_TEXT = {
+      pending: "Սպասում է",
+      confirmed: "Հաստատված",
+      rejected: "Մերժված"
+    };
+
+    // Բեռնում ենք պահված ամրագրումները (եթե չկան՝ դատարկ ցուցակ)
+    function loadBookings() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch (e) {
+        return []; // localStorage-ը հասանելի չէ կամ տվյալը վնասված է
+      }
+    }
+
+    let bookings = loadBookings();
+
+    // Պահում ենք ամրագրումները զննարկչում
+    function saveBookings() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+      } catch (e) {
+        // Եթե պահել չի ստացվում, ամրագրումները մնում են միայն էջում
+      }
+    }
+
+    // Այսօրվա ամսաթիվը «ՏՏՏՏ-ԱԱ-ՕՕ» տեսքով
+    function todayString() {
+      const d = new Date();
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return d.getFullYear() + "-" + month + "-" + day;
+    }
+
+    // «2026-12-15»-ը դարձնում ենք «15.12.2026»
+    function formatDate(value) {
+      const parts = value.split("-");
+      return parts[2] + "." + parts[1] + "." + parts[0];
+    }
+
+    const bookingForm = document.getElementById("bookingForm");
+    const dateInput = document.getElementById("bookingDate");
+    const timeSelect = document.getElementById("bookingTime");
+    const formError = document.getElementById("formError");
+    const bookingsList = document.getElementById("bookingsList");
+
+    // Անցած օրերը չի կարելի ընտրել
+    dateInput.min = todayString();
+    dateInput.value = todayString();
+
+    // Լցնում ենք ժամերը 10:00-ից 22:00
+    for (let hour = 10; hour <= 22; hour++) {
+      const option = document.createElement("option");
+      option.value = hour + ":00";
+      option.textContent = hour + ":00";
+      timeSelect.appendChild(option);
+    }
+
+    // Ստուգում ենք ձևը․ վերադարձնում է սխալի տեքստը կամ դատարկ տող
+    function validateBooking(data) {
+      if (data.name.length < 2) {
+        return "Գրեք անունը (առնվազն 2 տառ)։";
+      }
+      // Ընդունում ենք +374XXXXXXXX կամ 0XXXXXXXX
+      if (!/^(\+374|0)\d{8}$/.test(data.phone)) {
+        return "Հեռախոսը պետք է լինի +374XXXXXXXX կամ 0XXXXXXXX տեսքով։";
+      }
+      if (!data.date || data.date < todayString()) {
+        return "Ընտրեք այսօրվա կամ ապագա օր։";
+      }
+      if (!(data.guests >= 1 && data.guests <= 10)) {
+        return "Հյուրերի քանակը պետք է լինի 1-ից 10։";
+      }
+      return "";
+    }
+
+    // Ձևն ուղարկելիս ստեղծում ենք նոր ամրագրում
+    bookingForm.addEventListener("submit", function (event) {
+      event.preventDefault(); // Թույլ չենք տալիս էջին թարմանալ
+
+      const data = {
+        name: document.getElementById("guestName").value.trim(),
+        phone: document.getElementById("guestPhone").value.replace(/[\s-]/g, ""),
+        date: dateInput.value,
+        time: timeSelect.value,
+        guests: Number(document.getElementById("guestCount").value)
+      };
+
+      const error = validateBooking(data);
+      formError.textContent = error;
+      if (error) {
+        return;
+      }
+
+      // Նոր ամրագրումը սկսում է «Սպասում է» կարգավիճակով
+      // Եզակի համար․ եթե այդպիսին արդեն կա, մեծացնում ենք 1-ով
+      data.id = Date.now();
+      while (bookings.some(function (b) { return b.id === data.id; })) {
+        data.id++;
+      }
+      data.status = "pending";
+      bookings.push(data);
+      saveBookings();
+      renderBookings();
+
+      bookingForm.reset();
+      dateInput.value = todayString();
+    });
+
+    // Փոխում ենք ամրագրման կարգավիճակը (հաստատել կամ մերժել)
+    function setStatus(id, status) {
+      const booking = bookings.find(function (b) { return b.id === id; });
+      if (!booking) {
+        return;
+      }
+      booking.status = status;
+      saveBookings();
+      renderBookings();
+    }
+
+    // Նկարում ենք ամրագրումների ցուցակը
+    function renderBookings() {
+      bookingsList.innerHTML = "";
+
+      if (bookings.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "bookings-empty";
+        empty.textContent = "Դեռ ամրագրումներ չկան։";
+        bookingsList.appendChild(empty);
+        return;
+      }
+
+      for (const booking of bookings) {
+        const li = document.createElement("li");
+        li.className = "booking";
+
+        // Վերևի տող՝ անուն և կարգավիճակ
+        const top = document.createElement("div");
+        top.className = "booking-top";
+        const name = document.createElement("strong");
+        name.textContent = booking.name;
+        const status = document.createElement("span");
+        status.className = "status status-" + booking.status;
+        status.textContent = STATUS_TEXT[booking.status];
+        top.append(name, status);
+
+        // Ամրագրման մանրամասները
+        const info = document.createElement("div");
+        info.className = "booking-info";
+        info.textContent = formatDate(booking.date) + ", " + booking.time +
+          " · " + booking.guests + " հյուր";
+
+        li.append(top, info);
+
+        // Կոճակները ցույց ենք տալիս միայն սպասող ամրագրումների համար
+        if (booking.status === "pending") {
+          const actions = document.createElement("div");
+          actions.className = "booking-actions";
+
+          const confirmBtn = document.createElement("button");
+          confirmBtn.type = "button";
+          confirmBtn.className = "btn btn-small";
+          confirmBtn.textContent = "Հաստատել";
+          confirmBtn.addEventListener("click", function () {
+            setStatus(booking.id, "confirmed");
+          });
+
+          const rejectBtn = document.createElement("button");
+          rejectBtn.type = "button";
+          rejectBtn.className = "btn btn-small btn-reject";
+          rejectBtn.textContent = "Մերժել";
+          rejectBtn.addEventListener("click", function () {
+            setStatus(booking.id, "rejected");
+          });
+
+          actions.append(confirmBtn, rejectBtn);
+          li.appendChild(actions);
+        }
+
+        bookingsList.appendChild(li);
+      }
+    }
+
+    // Էջը բացելիս ցույց ենք տալիս պահված ամրագրումները
+    renderBookings();
   </script>
 
 </body>
